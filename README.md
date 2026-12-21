@@ -1,50 +1,32 @@
-# 🛡️ Valgrind42 — Native Memory Leak Detector for 42 School
+# Valgrind42
 
-A lightweight, zero-overhead, native drop-in replacement for **Valgrind** designed for modern CPUs (AMD Zen 4, AVX-512) and rolling-release Linux distros (Arch, CachyOS, Fedora) where traditional Valgrind crashes with `SIGILL (Illegal instruction)`.
+A small heap allocation tracker for C exercises on Linux with glibc. It runs the program natively and uses `LD_PRELOAD` to intercept calls to `malloc`, `calloc`, `realloc` and `free`.
 
----
+## Try it locally
 
-## 💡 Why Valgrind42?
-
-1. **No AVX-512 / Zen 4 Crashes:** Modern distributions compile glibc with AVX-512 instructions that crash upstream Valgrind 3.2x with `unrecognised instruction / _dl_start SIGILL`.
-2. **Zero Overhead:** Runs at native CPU speed instead of Valgrind's 30x emulation slowdown.
-3. **Exact 42 Output:** Formats output identically to the 42 HEAP SUMMARY and LEAK SUMMARY.
-4. **Transparent CLI:** Accepts standard 42 flags (`--leak-check=full`, `--show-leak-kinds=all`, etc.) without errors.
-
----
-
-## 🚀 Installation
-
-Clone the repository and run:
+You need Bash, GCC and Make. From a terminal, run:
 
 ```bash
-git clone https://github.com/<your-username>/valgrind42.git
+git clone https://github.com/jmal423/valgrind42.git
 cd valgrind42
-make install
+make
+bash bin/valgrind ./my_program arg1 arg2
 ```
 
-Make sure `~/.local/bin` is in your `PATH` (usually default in `~/.bashrc`, `~/.zshrc`, or `~/.config/fish/config.fish`):
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
+Replace `./my_program` with the path to your dynamically linked executable. The wrapper prefers an installed library in `~/.local/lib` over the local build.
 
----
+## Reading the report
 
-## 💻 Usage
+The summary shows tracked allocations still outstanding at exit. The label “definitely lost” does not establish that the memory is unreachable. The tracker cannot distinguish reachable memory from a lost pointer.
 
-Use it exactly like you would use standard Valgrind:
+This tool does not implement Valgrind Memcheck. It does not check invalid reads or uninitialised values. The wrapper skips options such as `--leak-check=full` without enabling additional analysis. Tracking adds overhead.
 
-```bash
-valgrind ./my_program arg1 arg2
-```
+## Optional installation
 
-Or with full 42 flags:
+`make install` copies the wrapper to `~/.local/bin/valgrind` and the library to `~/.local/lib/valgrind_lib.so`. Check for existing files first. The wrapper can shadow system Valgrind depending on your PATH. Run `type -a valgrind` to see which executable your shell selects.
 
-```bash
-valgrind --leak-check=full --show-leak-kinds=all ./my_program arg1 arg2
-```
+## Example output
 
-### Example Outputs:
 
 #### 1. Clean Run (All memory freed):
 ```text
