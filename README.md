@@ -2,6 +2,10 @@
 
 A small heap allocation tracker for C exercises on Linux with glibc. It runs the program natively and uses `LD_PRELOAD` to intercept calls to `malloc`, `calloc`, `realloc` and `free`.
 
+![A 13-byte leak from strdup being reported](docs/leak.png)
+
+Memory from `malloc`, `calloc`, `realloc`, `strdup` and `strndup` is tracked. Other libc functions that allocate for you, such as `getline`, are not.
+
 ## Try it locally
 
 You need Bash, GCC and Make. From a terminal, run:

@@ -119,6 +119,30 @@ void free(void *ptr) {
     __libc_free(ptr);
 }
 
+/* strdup and strndup allocate from inside libc, so the caller check in
+ * malloc() would skip them. They are tracked here instead. */
+static char *copy_string(const char *s, size_t len, void *caller) {
+    char *p = (char *)__libc_malloc(len + 1);
+    if (!p)
+        return NULL;
+    memcpy(p, s, len);
+    p[len] = '\0';
+    if (!hook_active && is_user_code(caller)) {
+        hook_active = 1;
+        add_block(p, len + 1);
+        hook_active = 0;
+    }
+    return p;
+}
+
+char *strdup(const char *s) {
+    return copy_string(s, strlen(s), __builtin_return_address(0));
+}
+
+char *strndup(const char *s, size_t n) {
+    return copy_string(s, strnlen(s, n), __builtin_return_address(0));
+}
+
 __attribute__((destructor))
 void valgrind_report() {
     pid_t pid = getpid();

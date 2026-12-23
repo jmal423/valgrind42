@@ -45,7 +45,5 @@ echo "==${PID}== Memcheck, a memory error detector (42 Native)"
 echo "==${PID}== Command: $*"
 echo "==${PID}== "
 
-LD_PRELOAD="$HOOK_LIB" "$@"
-exit_code=$?
-
-exit $exit_code
+# exec keeps the PID, so the header and the summary show the same number
+LD_PRELOAD="$HOOK_LIB" exec "$@"
